@@ -12,6 +12,7 @@ import 'package:baider_app/bloc/profile/profile_cubit.dart';
 import 'package:baider_app/bloc/settings/locale_cubit.dart';
 import 'package:baider_app/bloc/settings/theme_cubit.dart';
 import 'package:baider_app/core/middleware/auth_interceptor.dart';
+import 'package:baider_app/core/services/settings_service.dart';
 import 'package:baider_app/core/services/token_storage.dart';
 import 'package:baider_app/data/datasource/remote/auth/forgetpassword_data.dart';
 import 'package:baider_app/data/datasource/remote/auth/login_data.dart';
@@ -72,6 +73,7 @@ Future<void> setupDI() async {
   getIt.registerLazySingleton<PlantsData>(() => PlantsData(getIt()));
   getIt.registerLazySingleton<FavoriteData>(() => FavoriteData(getIt()));
   getIt.registerLazySingleton<ProfileData>(() => ProfileData(getIt()));
+  getIt.registerLazySingleton<SettingsService>(() => SettingsService());
 
 
 

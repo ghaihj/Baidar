@@ -28,6 +28,7 @@ import 'package:baider_app/view/screen/onbordeing/onbordingthree.dart';
 import 'package:baider_app/view/screen/onbordeing/onbordingtwopage.dart';
 import 'package:baider_app/view/screen/plantspage.dart';
 import 'package:baider_app/view/screen/profilepage.dart';
+import 'package:baider_app/view/screen/settingpage.dart';
 import 'package:baider_app/view/widget/home/custom_drawer.dart';
 import 'package:baider_app/view/widget/plant_details/plant_details_sheet.dart';
 import 'package:dio/dio.dart';
@@ -191,6 +192,10 @@ final GoRouter router = GoRouter(
           child: const Homepage(),
         ),
       ),
+    ),
+    GoRoute(
+      path: AppRoute.settingpage,
+      builder: (context, state) => const Settingpage(),
     ),
   ],
 );

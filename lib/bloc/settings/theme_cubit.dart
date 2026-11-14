@@ -17,4 +17,5 @@ class ThemeCubit extends Cubit<ThemeMode> {
     prefs.setString('theme', mode.name);
     emit(mode);
   }
+  
 }

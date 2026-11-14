@@ -17,4 +17,5 @@ class AppRoute {
   static const String profilepage = "/profilepage";
   static const String favouretpage = "/favouretpage";
   static const String plants = "/plants";
+  static const String settingpage = "/settingpage";
 }
