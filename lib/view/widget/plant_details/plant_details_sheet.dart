@@ -3,6 +3,7 @@ import 'package:baider_app/bloc/plants%20detalis/plantsdetilsstate.dart';
 import 'package:baider_app/bloc/settings/locale_cubit.dart';
 import 'package:baider_app/core/constant/app_colors.dart';
 import 'package:baider_app/core/localization/translation.dart';
+import 'package:baider_app/view/widget/favorite/buildfavoriteinfo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -70,8 +71,8 @@ class PlantDetailsSheet extends StatelessWidget {
     PlantDetailsLoaded state,
   ) {
     return Container(
-      height: MediaQuery.of(context).size.height *0.85, 
-      decoration: const BoxDecoration( 
+      height: MediaQuery.of(context).size.height * 0.85,
+      decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
@@ -90,6 +91,11 @@ class PlantDetailsSheet extends StatelessWidget {
                 _buildNameAndRegion(locale, state),
 
                 const SizedBox(height: 20),
+                // ✅ ضيف هاد (بس لو favorite):
+                if (state.isFavorite) ...[
+                  buildFavoriteInfo(context, locale, state),
+                  const SizedBox(height: 20),
+                ],
 
                 // المعلومات
                 _buildInfoRow(
@@ -115,7 +121,8 @@ class PlantDetailsSheet extends StatelessWidget {
                 _buildInfoRow(
                   icon: Icons.water_drop_outlined,
                   label: AppTranslations.tr(locale, 'humidity'),
-                  value: '${state.plant.humiditymin}% - ${state.plant.humiditymax}%', 
+                  value:
+                      '${state.plant.humiditymin}% - ${state.plant.humiditymax}%',
                 ),
 
                 const SizedBox(height: 20),
@@ -157,7 +164,7 @@ class PlantDetailsSheet extends StatelessWidget {
                     _buildInfoRow(
                       icon: Icons.space_bar,
                       label: AppTranslations.tr(locale, 'plant_spacing'),
-                      value:  '${state.plant.plantSpacing} cm', 
+                      value: '${state.plant.plantSpacing} cm',
                     ),
                     _buildInfoRow(
                       icon: Icons.grain_outlined,
@@ -238,7 +245,7 @@ class PlantDetailsSheet extends StatelessWidget {
                 colors: [Colors.black.withOpacity(0.3), Colors.transparent],
               ),
             ),
-          ),          
+          ),
 
           // زر القلب (favorite) - أعلى-يمين
           Positioned(
@@ -256,7 +263,11 @@ class PlantDetailsSheet extends StatelessWidget {
                   size: 20,
                 ),
                 onPressed: () {
-                  context.read<PlantDetailsCubit>().toggleFavorite();
+                  // ✅ مرّر context + locale
+                  context.read<PlantDetailsCubit>().toggleFavorite(
+                    context,
+                    locale, // ← locale موجود بالـ BlocBuilder<LocaleCubit>
+                  );
                 },
               ),
             ),

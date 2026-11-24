@@ -162,7 +162,7 @@ final GoRouter router = GoRouter(
       path: AppRoute.favouretpage,
       builder: (context, state) => MainLayout(
         child: BlocProvider(
-          create: (_) => getIt<FavoritesCubit>(),
+          create: (_) => getIt<FavoritesCubit>()..loadFavorites(),
           child: const Favouretpage(),
         ),
       ),

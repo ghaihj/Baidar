@@ -16,7 +16,13 @@ class CoustombuildHeader extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              SizedBox(width: 48), // ← نفس حجم IconButton
+              IconButton(
+                icon: Icon(Icons.menu, color: AppColors.primarycolor),
+                onPressed: () {
+                  // ✅ افتح الـ drawer
+                  Scaffold.of(context).openDrawer();
+                },
+              ),
               Spacer(),
               Text(
                 AppTranslations.tr(locale, 'home_title'),

@@ -1,5 +1,6 @@
 import 'package:baider_app/bloc/plants%20detalis/plant_details_cubit.dart';
 import 'package:baider_app/core/constant/app_colors.dart';
+import 'package:baider_app/core/services/token_storage.dart';
 import 'package:baider_app/data/datasource/remote/favourite_data.dart';
 import 'package:baider_app/data/model/plantsmodel.dart';
 import 'package:baider_app/di/injection.dart';
@@ -11,15 +12,18 @@ class PlantCard extends StatelessWidget {
   final PlantsModel plant;
   final Locale locale;
   final VoidCallback onTap;
+  final bool isAlreadyFavorite;
 
   const PlantCard({
     required this.plant,
     required this.locale,
     required this.onTap,
+    this.isAlreadyFavorite = false,
   });
 
   // دالة لفتح الـ Bottom Sheet
-  void _showDetails(BuildContext context) {
+  Future<void> _showDetails(BuildContext context) async {
+    final userId = (await getIt<TokenStorage>().readUserId()) ?? 0;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true, // ← مهم عشان الـ sheet ياخد ارتفاع كبير
@@ -28,8 +32,12 @@ class PlantCard extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) => BlocProvider(
-        create: (_) =>
-            PlantDetailsCubit(getIt<FavoriteData>(), plant)..loadDetails(),
+        create: (_) => PlantDetailsCubit(
+          getIt<FavoriteData>(),
+          plant,
+          userId,
+          isAlreadyFavorite: isAlreadyFavorite,
+        )..loadDetails(),
         child: const PlantDetailsSheet(),
       ),
     );

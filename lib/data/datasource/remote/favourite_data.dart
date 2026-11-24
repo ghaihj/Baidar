@@ -12,19 +12,32 @@ class FavoriteData {
   }
 
   /// إضافة نبتة للمفضلة
-  Future<Map<String, dynamic>> addFavorite(int plantId) async {
+  Future<Map<String, dynamic>> addFavorite(
+    int plantId,
+    int userid,
+    String plantat,
+    String notes,
+  ) async {
+    print(
+      'Sending Add Favorite -> plantId: $plantId, userId: $userid, date: $plantat',
+    );
     var response = await dio.post(
       Applink.favoritesAdd,
-      data: {'plant_id': plantId},
+      data: {
+        'plant_id': plantId,
+        'planted_at': plantat,
+        'notes': notes,
+        'user_id': userid,
+      },
     );
+
     return response.data;
   }
 
-  /// إزالة نبتة من المفضلة
-  Future<Map<String, dynamic>> removeFavorite(int plantId) async {
-    var response = await dio.post(
-      Applink.favoritesRemove,
-      data: {'plant_id': plantId},
+  // إزالة نبتة من المفضلة
+  Future<Map<String, dynamic>> removeFavorite(int userPlantId) async {
+    var response = await dio.delete(
+      '${Applink.favorites}/$userPlantId/remove',
     );
     return response.data;
   }
@@ -33,5 +46,21 @@ class FavoriteData {
   Future<bool> checkFavorite(int plantId) async {
     var response = await dio.get('${Applink.favorites}/$plantId/check');
     return response.data['data']['is_favorite'] ?? false;
+  }
+
+  /// ✅ تحديث ملاحظات/تاريخ نبتة بالمفضلة
+  Future<Map<String, dynamic>> updateFavorite(
+    int userPlantId,
+    String plantedAt,
+    String notes,
+  ) async {
+    var response = await dio.patch(
+      '${Applink.favorites}/$userPlantId', // PUT /my-plants/{plantId}
+      data: {
+        'planted_at': plantedAt,
+        'notes': notes,
+      },
+    );
+    return response.data;
   }
 }

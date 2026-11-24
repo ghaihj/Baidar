@@ -5,9 +5,9 @@ class ProfileData {
   final Dio dio;
   ProfileData(this.dio);
 
-  Future<Map<String, dynamic>> getProfile() async {
-    var response = await dio.get(Applink.profile);
-    return response.data['data'];
+  Future<Map<String, dynamic>> getProfile(int userid) async {
+    final response = await dio.get('${Applink.profileBase}/$userid');
+    return _responseMap(response.data, unwrapData: true);
   }
 
   Future<Map<String, dynamic>> updateProfile({
@@ -15,28 +15,43 @@ class ProfileData {
     required String email,
     required String location,
   }) async {
-    var response = await dio.put(
-      Applink.profile,
-      data: {
-        'name': name,
-        'email': email,
-        'location': location,
-      },
+    final response = await dio.put(
+      Applink.profileBase,
+      data: {'name': name, 'email': email, 'location': location},
     );
-    return response.data;
+    return _responseMap(response.data);
   }
 
   Future<Map<String, dynamic>> changePassword({
-    required String currentPassword,
+    required int userId,
+    required String oldPassword,
     required String newPassword,
   }) async {
-    var response = await dio.post(
-      Applink.changePassword,
+    final response = await dio.patch(
+      '${Applink.profileBase}/$userId/change-password', 
       data: {
-        'current_password': currentPassword,
-        'new_password': newPassword,
+        'old_password': oldPassword, 
+        'password': newPassword, 
       },
     );
-    return response.data;
+    return _responseMap(response.data);
+  }
+
+  Map<String, dynamic> _responseMap(dynamic value, {bool unwrapData = false}) {
+    if (value is Map) {
+      if (unwrapData && value['data'] != null) {
+        return _responseMap(value['data'], unwrapData: true);
+      }
+      return Map<String, dynamic>.from(value);
+    }
+
+    if (value is List && value.length == 1) {
+      return _responseMap(value.single, unwrapData: unwrapData);
+    }
+
+    throw FormatException(
+      'Expected a profile response map or a single-item list, '
+      'received ${value.runtimeType}.',
+    );
   }
 }

@@ -16,7 +16,7 @@ class CustomDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       backgroundColor: Colors.white,
-      width: MediaQuery.of(context).size.width * 0.7,  // ✅ 70% من الشاشة
+      width: MediaQuery.of(context).size.width * 0.7,  // 70% من الشاشة
       child: BlocProvider(
         create: (_) => getIt<ProfileCubit>()..loadProfile(),
         child: BlocBuilder<LocaleCubit, Locale>(
@@ -41,7 +41,7 @@ class CustomDrawer extends StatelessWidget {
                             label: AppTranslations.tr(locale, 'setting'),
                             onTap: () {
                               Navigator.pop(context);  // ✅ أقفل الـ drawer
-                              context.push(AppRoute.profilepage);  // ✅ روح لـ profile
+                              context.push(AppRoute.settingpage);  
                             },
                           ),
                         ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 class PlantsModel {
   final int id;
+   final int? userPlantId;  
   final String name;
   final String nameAr;
   final String image;
@@ -10,11 +11,13 @@ class PlantsModel {
   final String descriptionAr;
   final int categoryId;
   final String region; // المنطقة المناسبة
-  final int regionId;
+  final String regionEn;
   final String season; // الموسم (winter, summer, spring, autumn)
   final String regionAr;
   final String soilType;
   final String soilTypeAr;
+  final String? notes;
+  final String? plantedAt;
   final String phmin;
   final String phmax;
   final String tempminc;
@@ -42,6 +45,7 @@ class PlantsModel {
 
   const PlantsModel({
     required this.id,
+    required this.userPlantId,
     required this.name,
     required this.nameAr,
     required this.image,
@@ -49,11 +53,13 @@ class PlantsModel {
     required this.descriptionAr,
     required this.categoryId,
     required this.region,
-    required this.regionId,
+    required this.regionEn,
     required this.season,
     required this.regionAr,
     required this.soilType,
     required this.soilTypeAr,
+    this.notes,
+    this.plantedAt,
     required this.phmin,
     required this.phmax,
     required this.tempmaxc,
@@ -83,16 +89,17 @@ class PlantsModel {
   factory PlantsModel.fromJson(Map<String, dynamic> json) {
     return PlantsModel(
       id: json['id'] ?? 0,
+      userPlantId: json['id'] ?? json['id'],
       name: json['name_en']?.toString() ?? '',
       nameAr: json['name_ar']?.toString() ?? '',
-      image: json['image_url']?.toString() ?? '',
+      image: json['image']?.toString() ?? '',
       description: json['description_en']?.toString() ?? '',
       descriptionAr: json['description_ar']?.toString() ?? '',
       categoryId: json['category_id'] ?? 0,
-      region: json['region']?.toString() ?? '',
+      region: json['region']?.toString() ?? '', //
       season: json['season']?.toString() ?? '',
-      regionAr: json['region_ar']?.toString() ?? '',
-      regionId: json['region_id'] ?? 0,
+      regionAr: json['region_name_ar']?.toString() ?? '',
+      regionEn: json['region_name_ar'] ?? 0,
       soilType: (json['soil_type_en'] ?? json['soil_type'])?.toString() ?? '',
       soilTypeAr: json['soil_type_ar']?.toString() ?? '',
       phmin: json['soil_ph_min']?.toString() ?? '',
@@ -101,6 +108,8 @@ class PlantsModel {
       tempmaxc: json['temp_max_c']?.toString() ?? '',
       humiditymin: json['humidity_min'] ?? 0,
       humiditymax: json['humidity_max'] ?? 0,
+      notes: json['notes']?.toString(),
+      plantedAt: json['planted_at']?.toString(),
       water: (json['water_en'] ?? json['water_amount_mm'])?.toString() ?? '',
       waterAr: json['water_ar']?.toString() ?? '',
       wateringfrequency: json['watering_frequency']?.toString() ?? '',

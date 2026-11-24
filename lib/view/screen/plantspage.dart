@@ -3,6 +3,7 @@ import 'package:baider_app/bloc/plants/plantscubit.dart';
 import 'package:baider_app/bloc/plants/plantsstate.dart';
 import 'package:baider_app/bloc/settings/locale_cubit.dart';
 import 'package:baider_app/core/constant/app_colors.dart';
+import 'package:baider_app/core/services/token_storage.dart';
 import 'package:baider_app/data/datasource/remote/favourite_data.dart';
 import 'package:baider_app/di/injection.dart';
 import 'package:baider_app/view/widget/plant_details/plant_details_sheet.dart';
@@ -127,13 +128,14 @@ class _PlantspageState extends State<Plantspage> {
           return PlantCard(
             plant: state.plants[index],
             locale: locale,
-            onTap: () {
+            onTap: () async {
+              final userId = (await getIt<TokenStorage>().readUserId()) ?? 0;
               showModalBottomSheet(
                 context: context,
                 isScrollControlled: true,
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.of(context).size.height * 0.8,
-                ),  
+                ),
                 backgroundColor: Colors.transparent,
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -142,10 +144,12 @@ class _PlantspageState extends State<Plantspage> {
                   create: (_) => PlantDetailsCubit(
                     getIt<FavoriteData>(),
                     state.plants[index], // ← النبتة المضغوطة
+                    userId,
                   )..loadDetails(),
                   child: SizedBox(
                     height: MediaQuery.of(context).size.height * 0.8,
-                    child: const PlantDetailsSheet()),
+                    child: const PlantDetailsSheet(),
+                  ),
                 ),
               );
             },

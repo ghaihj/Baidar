@@ -20,7 +20,6 @@ class Profilepage extends StatefulWidget {
 class _ProfilepageState extends State<Profilepage> {
   // Controllers للحقول
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
   final TextEditingController _currentPasswordController =
       TextEditingController();
@@ -29,6 +28,7 @@ class _ProfilepageState extends State<Profilepage> {
   // متغيرات إظهار/إخفاء الباسورد
   bool _showCurrentPassword = false;
   bool _showNewPassword = false;
+  bool _isControllersInitialized = false;
 
   @override
   void initState() {
@@ -41,7 +41,6 @@ class _ProfilepageState extends State<Profilepage> {
   @override
   void dispose() {
     _nameController.dispose();
-    _emailController.dispose();
     _locationController.dispose();
     _currentPasswordController.dispose();
     _newPasswordController.dispose();
@@ -101,15 +100,16 @@ class _ProfilepageState extends State<Profilepage> {
                   );
                 }
                 if (state is ProfileLoaded) {
-                  // ✅ ملء الـ controllers بالبيانات (مرة وحدة)
-                  if (_nameController.text.isEmpty) {
+                  // ✅ ملء الـ controllers مرة وحدة بس
+                  if (!_isControllersInitialized) {
                     _nameController.text = state.profile.name;
-                    _emailController.text = state.profile.email;
                     _locationController.text = state.profile.location;
+                    _isControllersInitialized = true;
                   }
 
                   return RefreshIndicator(
                     onRefresh: () async {
+                      _isControllersInitialized = false;
                       context.read<ProfileCubit>().loadProfile();
                     },
                     child: SingleChildScrollView(
@@ -144,48 +144,63 @@ class _ProfilepageState extends State<Profilepage> {
                           const SizedBox(height: 24),
 
                           // === زر Save changes ===
+                          // بـ _buildContent أو وين ما كنت بتحط زر الحفظ:
                           BuildSaveButton(
                             locale: locale,
                             isUpdating: state.isUpdating,
                             onPressed: () async {
-                              bool success = await context
-                                  .read<ProfileCubit>()
-                                  .updateProfile(
-                                    name: _nameController.text,
-                                    email: _emailController.text,
-                                    location: _locationController.text,
-                                  );
+                              final userId = state.profile.id;
 
                               if (_currentPasswordController.text.isNotEmpty &&
                                   _newPasswordController.text.isNotEmpty) {
-                                await context
+                                bool success = await context
                                     .read<ProfileCubit>()
                                     .changePassword(
+                                      userId: userId,
                                       currentPassword:
                                           _currentPasswordController.text,
                                       newPassword: _newPasswordController.text,
                                     );
-                              }
 
-                              if (!mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    success
-                                        ? AppTranslations.tr(
-                                            locale,
-                                            'save_success',
-                                          )
-                                        : AppTranslations.tr(
-                                            locale,
-                                            'save_error',
-                                          ),
+                                if (!mounted) return;
+
+                                // ✅ خد رسالة الخطأ من state لو فيه
+                                String message;
+                                Color color;
+
+                                if (success) {
+                                  message = AppTranslations.tr(
+                                    locale,
+                                    'password_changed_success',
+                                  );
+                                  color = AppColors.primarycolor;
+                                  _currentPasswordController.clear();
+                                  _newPasswordController.clear();
+                                } else {
+                                  // ✅ اقرأ رسالة الباك من ProfileError
+                                  final cubitState = context
+                                      .read<ProfileCubit>()
+                                      .state;
+                                  if (cubitState is ProfileError) {
+                                    message = cubitState
+                                        .message; // ← ✅ رسالة الباك الفعلية
+                                  } else {
+                                    message = AppTranslations.tr(
+                                      locale,
+                                      'password_changed_error',
+                                    );
+                                  }
+                                  color = Colors.red;
+                                }
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(message),
+                                    backgroundColor: color,
+                                    duration: const Duration(seconds: 3),
                                   ),
-                                  backgroundColor: success
-                                      ? AppColors.primarycolor
-                                      : Colors.red,
-                                ),
-                              );
+                                );
+                              }
                             },
                           ),
                           const SizedBox(height: 20),
@@ -208,6 +223,7 @@ class _ProfilepageState extends State<Profilepage> {
     );
   }
 
+  // ============================== يجب نقلها الى صفحة أخرى ====================================
   /// بطاقة تغيير كلمة المرور
   Widget _buildPasswordCard(Locale locale) {
     return Container(

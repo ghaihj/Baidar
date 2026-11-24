@@ -1,11 +1,12 @@
 import 'package:baider_app/data/datasource/remote/favourite_data.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:baider_app/bloc/favorites/favorites_state.dart';
 import 'package:baider_app/data/model/plantsmodel.dart';
 
 class FavoritesCubit extends Cubit<FavoritesState> {
   final FavoriteData _favoriteData;
-  
+
   List<PlantsModel> _allFavorites = [];
   String _searchQuery = '';
 
@@ -16,16 +17,28 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     emit(FavoritesLoading());
     try {
       var data = await _favoriteData.getFavorites();
-      _allFavorites = data
-          .map((json) => PlantsModel.fromJson(json))
-          .toList();
-      _emitLoaded(); // <------------ هون ضفناها مشان الفلترة 
+
+      // ✅ اقرأ plant + notes + planted_at من كل عنصر
+      _allFavorites = data.map((item) {
+        final plantJson = item['plant'] as Map<String, dynamic>;
+        plantJson['id'] = item['id'];
+        plantJson['notes'] = item['notes'];
+        plantJson['planted_at'] = item['planted_at'];
+        return PlantsModel.fromJson(plantJson);
+      }).toList();
+
+      _searchQuery = '';
+      _emitLoaded();
+    } on DioException catch (e) {
+      print('❌ تفاصيل الخطأ: ${e.response?.data}');
+      emit(FavoritesError(e.response?.data?['message'] ?? e.toString()));
     } catch (e) {
       emit(FavoritesError(e.toString()));
     }
   }
 
-  void searchFavorites(String query) { // <----------- حطيتها هون مشان ما اعمل setstate
+  void searchFavorites(String query) {
+    // <----------- حطيتها هون مشان ما اعمل setstate
     _searchQuery = query;
     _emitLoaded();
   }
@@ -42,7 +55,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   // إزالة نبتة من المفضلة
-  Future<void> removeFavorite(int plantId) async {
+  Future<void> removeFavorite(int plantId, int userid) async {
     final current = state;
     if (current is! FavoritesLoaded) return;
 
@@ -53,6 +66,10 @@ class FavoritesCubit extends Cubit<FavoritesState> {
 
     try {
       await _favoriteData.removeFavorite(plantId);
+    } on DioException catch (e) {
+      // 👈 وأيضاً هنا عند الحذف أو الإضافة
+      print('❌ تفاصيل الخطأ من السيرفر: ${e.response?.data}');
+      await loadFavorites();
     } catch (e) {
       await loadFavorites();
     }

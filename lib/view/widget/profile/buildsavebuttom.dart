@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class BuildSaveButton extends StatelessWidget {
   final Locale locale;
   final bool isUpdating;
-  final VoidCallback onPressed;  // ← callback
+  final VoidCallback onPressed; // ← callback
 
   const BuildSaveButton({
     Key? key,
@@ -20,7 +20,7 @@ class BuildSaveButton extends StatelessWidget {
       width: double.infinity,
       height: 50,
       child: ElevatedButton(
-        onPressed: isUpdating ? null : onPressed,  // ← نادي الـ callback
+        onPressed: isUpdating ? null : onPressed, // ← نادي الـ callback
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primarycolor,
           shape: RoundedRectangleBorder(

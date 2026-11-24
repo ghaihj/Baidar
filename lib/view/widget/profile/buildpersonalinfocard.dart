@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 /// بطاقة المعلومات الشخصية (Name, Email, Location)
 Widget buildPersonalInfoCard(Locale locale, ProfileLoaded state) {
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -40,12 +39,6 @@ Widget buildPersonalInfoCard(Locale locale, ProfileLoaded state) {
         _buildEditableField(
           label: AppTranslations.tr(locale, 'name'),
           controller: _nameController,
-        ),
-        const Divider(),
-        // Email
-        _buildEditableField(
-          label: AppTranslations.tr(locale, 'email'),
-          controller: _emailController,
         ),
         const Divider(),
         // Location
