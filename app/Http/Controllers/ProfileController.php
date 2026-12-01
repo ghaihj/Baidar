@@ -6,6 +6,9 @@ use App\Models\User;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 #[Group(
     name: 'Profile Management',
@@ -40,19 +43,51 @@ class ProfileController extends Controller
 
     #[Endpoint(
         title: 'Update a profile',
-        description: 'Update the user name, email, and optional password while validating uniqueness and confirmation rules.',
+        description: 'Update the user name, location',
     )]
     public function update(Request $request, User $user)
     {
         $validate = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'password' => 'nullable|string|min:8|confirmed',
+            'name' => 'sometimes|string|max:255',
+            'location' => 'nullable|string|in:central,northern,coastal,southern,eastern',
         ]);
+
+        $user = User::where('id', $user->id)->first();
+
+        if (!$user) {
+            return response()->json(['message' => 'User not Found!'], 404);
+        }
 
         $user->update($validate);
 
-        return response()->json(['data' => $user, 'status' => 'success']);
+        return response()->json([
+            'data' => $user,
+            'status' => 'success',
+            'message' => 'تم تحديث البيانات بنجاح'
+        ]);
+    }
+
+    public function updatePassword(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'old_password' => 'required|string',
+            'password' => 'required|string|min:8',
+        ]);
+
+        if (!Hash::check($request->old_password, $user->password)) {
+            throw ValidationException::withMessages([
+                'message' => ['كلمة المرور القديمة غير صحيحة.'],
+            ]);
+        }
+
+        $user->update([
+            'password' => Hash::make($validated['password'])
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'تم تغيير كلمة المرور بنجاح'
+        ]);
     }
 
     #[Endpoint(
@@ -63,5 +98,22 @@ class ProfileController extends Controller
     {
         $user->delete();
         return response()->json(['message' => 'User deleted successfully!'], 200);
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'location' => 'nullable|in:central,northern,coastal,southern,eastern',
+            'filter_by_location' => 'required|boolean',
+        ]);
+
+        $user = Auth::user();
+        $user->update($validated);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'تم تحديث الإعدادات بنجاح',
+            'user' => $user
+        ]);
     }
 }

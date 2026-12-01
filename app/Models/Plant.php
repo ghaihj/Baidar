@@ -71,31 +71,45 @@ class Plant extends Model
     }
 
     // ==========================================
-    // الفلاتر (Scopes) - لاستخدامها في الـ API
+    // الفلاتر (Scopes)
     // ==========================================
 
     /**
-     * فلترة حسب المنطقة (شمالي، جنوبي، ساحلي، وسطى)
+     * فلترة حسب المنطقة (يقبل القيمة العربية أو الإنجليزية)
      */
-    public function scopeByRegion(Builder $query, string $region): Builder
+    public function scopeByRegion(Builder $query, ?string $region): Builder
     {
-        return $query->where('region_name_ar', 'like', "%{$region}%")
-            ->orWhere('region_name_en', 'like', "%{$region}%");
+        if (empty($region)) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($region) {
+            $q->where('region_name_ar', 'like', "%{$region}%")
+                ->orWhere('region_name_en', 'like', "%{$region}%");
+        });
     }
 
     /**
-     * فلترة حسب الفصل (صيف، شتاء، خريف، ربيع)
+     * فلترة حسب الفصل
      */
-    public function scopeBySeason(Builder $query, string $season): Builder
+    public function scopeBySeason(Builder $query, ?string $season): Builder
     {
+        if (empty($season)) {
+            return $query;
+        }
+
         return $query->where('season', 'like', "%{$season}%");
     }
 
     /**
      * البحث بالاسم (عربي أو إنجليزي)
      */
-    public function scopeSearch(Builder $query, string $term): Builder
+    public function scopeSearch(Builder $query, ?string $term): Builder
     {
+        if (empty($term)) {
+            return $query;
+        }
+
         return $query->where(function ($q) use ($term) {
             $q->where('name_ar', 'like', "%{$term}%")
                 ->orWhere('name_en', 'like', "%{$term}%");

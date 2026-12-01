@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'location', 'filter_by_location'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -27,11 +27,12 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'filter_by_location' => 'boolean',
             'password' => 'hashed',
         ];
     }
 
-    public function userPlants(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function userPlants()
     {
         return $this->hasMany(UserPlant::class);
     }
