@@ -1,4 +1,5 @@
 import 'package:baider_app/bloc/plants/plantsstate.dart';
+import 'package:baider_app/core/constant/app_regions.dart';
 import 'package:baider_app/data/datasource/remote/plants_data.dart';
 import 'package:baider_app/data/model/plantsmodel.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,6 +16,7 @@ class PlantsCubit extends Cubit<PlantsState> {
   PlantsCubit(this.plantsData) : super(PlantsInitial());
 
   /// تحميل النباتات حسب الفئة + الفلاتر
+  /// تحميل النباتات حسب الفئة + الفلاتر
   Future<void> loadPlants({
     required int categoryId,
     String? region,
@@ -22,27 +24,32 @@ class PlantsCubit extends Cubit<PlantsState> {
     String? search,
   }) async {
     _categoryId = categoryId;
-    _selectedRegion = region;
+    _selectedRegion = region; // ← ✅ نخزّن صغير
     _selectedSeason = season;
     _searchQuery = search;
 
     emit(PlantsLoading());
     try {
-      // ✅ الـ Data رجع List من JSON
+      // ✅ حوّل صغير → كبير بس وقت الـ API
+      final apiRegion = (region != null && region.isNotEmpty)
+          ? AppRegions.toFilterValue(region) // ← southern → Southern
+          : null;
+
       var data = await plantsData.getPlants(
         categoryId: categoryId,
-        region: region,
+        region: apiRegion, // ← ✅ نبعت Northern (كبير) للباك
         season: season,
         search: search,
       );
 
-      // ✅ تحويل JSON → PlantsModel
-      List<PlantsModel> plants = data.map((json) => PlantsModel.fromJson(json)).toList();
+      List<PlantsModel> plants = data
+          .map((json) => PlantsModel.fromJson(json))
+          .toList();
 
       emit(
         PlantsLoaded(
           plants: plants,
-          selectedRegion: region,
+          selectedRegion: region, // ← ✅ نخزّن صغير بالـ state (للعرض)
           selectedSeason: season,
         ),
       );
@@ -52,11 +59,13 @@ class PlantsCubit extends Cubit<PlantsState> {
   }
 
   /// تغيير فلتر المنطقة
+  /// تغيير فلتر المنطقة
   Future<void> changeRegion(String? region) async {
     if (_categoryId == null) return;
+    // ✅ خزّن القيمة الصغيرة (للعرض)
     await loadPlants(
       categoryId: _categoryId!,
-      region: region,
+      region: region, // ← ✅ صغير، ما حولناه
       season: _selectedSeason,
       search: _searchQuery,
     );

@@ -3,6 +3,7 @@ import 'package:baider_app/bloc/profile/profile_state.dart';
 import 'package:baider_app/bloc/settings/locale_cubit.dart';
 import 'package:baider_app/core/constant/app_colors.dart';
 import 'package:baider_app/core/localization/translation.dart';
+import 'package:baider_app/view/widget/profile/buildlocationdropdown.dart';
 import 'package:baider_app/view/widget/profile/buildlogoutbuttom.dart';
 import 'package:baider_app/view/widget/profile/buildpersonalinfocard.dart';
 import 'package:baider_app/view/widget/profile/buildprofilecard.dart';
@@ -20,7 +21,6 @@ class Profilepage extends StatefulWidget {
 class _ProfilepageState extends State<Profilepage> {
   // Controllers للحقول
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _locationController = TextEditingController();
   final TextEditingController _currentPasswordController =
       TextEditingController();
   final TextEditingController _newPasswordController = TextEditingController();
@@ -29,6 +29,8 @@ class _ProfilepageState extends State<Profilepage> {
   bool _showCurrentPassword = false;
   bool _showNewPassword = false;
   bool _isControllersInitialized = false;
+
+  String _selectedLocation = '';
 
   @override
   void initState() {
@@ -41,7 +43,6 @@ class _ProfilepageState extends State<Profilepage> {
   @override
   void dispose() {
     _nameController.dispose();
-    _locationController.dispose();
     _currentPasswordController.dispose();
     _newPasswordController.dispose();
     super.dispose();
@@ -103,7 +104,8 @@ class _ProfilepageState extends State<Profilepage> {
                   // ✅ ملء الـ controllers مرة وحدة بس
                   if (!_isControllersInitialized) {
                     _nameController.text = state.profile.name;
-                    _locationController.text = state.profile.location;
+                    // ✅ خزّن الموقع بالمتغير بدل الـ controller
+                    _selectedLocation = state.profile.location;
                     _isControllersInitialized = true;
                   }
 
@@ -124,6 +126,18 @@ class _ProfilepageState extends State<Profilepage> {
 
                           // === بطاقة المعلومات الشخصية ===
                           buildPersonalInfoCard(locale, state),
+                          const SizedBox(height: 20),
+
+                          // ✅ ضف الـ dropdown هنا (لو ما هو جوا buildPersonalInfoCard)
+                          BuildLocationDropdown(
+                            locale: locale,
+                            initialValue: _selectedLocation,
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedLocation = value;
+                              });
+                            },
+                          ),
                           const SizedBox(height: 20),
 
                           // === عنوان "Edit your password" ===
@@ -151,6 +165,17 @@ class _ProfilepageState extends State<Profilepage> {
                             onPressed: () async {
                               final userId = state.profile.id;
 
+                              // ✅ 1) حدّث الموقع (لو اتغير)
+                              if (_selectedLocation != state.profile.location) {
+                                await context.read<ProfileCubit>().updateProfile(
+                                  name: _nameController.text,
+                                  email: state.profile.email,
+                                  location:
+                                      _selectedLocation, // ← ✅ الموقع الجديد
+                                );
+                              }
+
+                              // ✅ 2) غيّر الباسورد (لو ملّاه)
                               if (_currentPasswordController.text.isNotEmpty &&
                                   _newPasswordController.text.isNotEmpty) {
                                 bool success = await context
@@ -164,10 +189,8 @@ class _ProfilepageState extends State<Profilepage> {
 
                                 if (!mounted) return;
 
-                                // ✅ خد رسالة الخطأ من state لو فيه
                                 String message;
                                 Color color;
-
                                 if (success) {
                                   message = AppTranslations.tr(
                                     locale,
@@ -177,13 +200,11 @@ class _ProfilepageState extends State<Profilepage> {
                                   _currentPasswordController.clear();
                                   _newPasswordController.clear();
                                 } else {
-                                  // ✅ اقرأ رسالة الباك من ProfileError
                                   final cubitState = context
                                       .read<ProfileCubit>()
                                       .state;
                                   if (cubitState is ProfileError) {
-                                    message = cubitState
-                                        .message; // ← ✅ رسالة الباك الفعلية
+                                    message = cubitState.message;
                                   } else {
                                     message = AppTranslations.tr(
                                       locale,
@@ -198,6 +219,23 @@ class _ProfilepageState extends State<Profilepage> {
                                     content: Text(message),
                                     backgroundColor: color,
                                     duration: const Duration(seconds: 3),
+                                  ),
+                                );
+                              }
+
+                              // ✅ 3) لو الموقع اتغير، عرض SnackBar
+                              if (_selectedLocation != state.profile.location &&
+                                  mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      AppTranslations.tr(
+                                        locale,
+                                        'profile_updated_success',
+                                      ),
+                                    ),
+                                    backgroundColor: AppColors.primarycolor,
+                                    duration: const Duration(seconds: 2),
                                   ),
                                 );
                               }

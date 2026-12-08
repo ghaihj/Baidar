@@ -61,7 +61,7 @@ Future<void> setupDI() async {
   getIt.registerLazySingleton<ForgetPasswordData>(
     () => ForgetPasswordData(getIt()),
   );
-  getIt.registerLazySingleton<ThemeCubit>(() => ThemeCubit(getIt()));
+  getIt.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
   getIt.registerLazySingleton<LocaleCubit>(() => LocaleCubit(getIt()));
   getIt.registerLazySingleton<LogoutData>(() => LogoutData(getIt()));
   getIt.registerLazySingleton<VerifyCodeData>(() => VerifyCodeData(getIt()));
@@ -74,8 +74,6 @@ Future<void> setupDI() async {
   getIt.registerLazySingleton<FavoriteData>(() => FavoriteData(getIt()));
   getIt.registerLazySingleton<ProfileData>(() => ProfileData(getIt()));
   getIt.registerLazySingleton<SettingsService>(() => SettingsService());
-
-
 
   // 3) Cubit: نسخة جديدة كل مرة ===============================================
   getIt.registerFactory<LoginCubit>(
@@ -92,6 +90,8 @@ Future<void> setupDI() async {
   getIt.registerFactory<ResetPasswordCubit>(() => ResetPasswordCubit(getIt()));
   getIt.registerFactory<HomeCubit>(() => HomeCubit(getIt<HomeData>()));
   getIt.registerFactory<PlantsCubit>(() => PlantsCubit(getIt<PlantsData>()));
-  getIt.registerFactory<FavoritesCubit>(() => FavoritesCubit(getIt<FavoriteData>()));
+  getIt.registerFactory<FavoritesCubit>(
+    () => FavoritesCubit(getIt<FavoriteData>()),
+  );
   getIt.registerFactory<ProfileCubit>(() => ProfileCubit(getIt<ProfileData>()));
 }

@@ -31,7 +31,6 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    // setState: isUpdating = true (الزر يطلع loading)
     emit(current.copyWith(isUpdating: true));
 
     try {
@@ -39,21 +38,75 @@ class ProfileCubit extends Cubit<ProfileState> {
         name: name,
         email: email,
         location: location,
+        // filterByLocation ما بنمرّرو - بياخد default = false
       );
 
+      // ✅ حدّث الـ profile بالـ state
       final updatedProfile = ProfileModel(
         id: current.profile.id,
         name: name,
         email: email,
         location: location,
+        filterByLocation: current.profile.filterByLocation,
         image: current.profile.image,
       );
 
       emit(ProfileLoaded(profile: updatedProfile, isUpdating: false));
       return true;
+    } on DioException catch (e) {
+      // ✅ استخرج رسالة الباك
+      print('❌ Update profile error: ${e.response?.data}');
+
+      String errorMessage = 'فشل تحديث الملف الشخصي';
+      if (e.response?.data is Map) {
+        final data = e.response!.data as Map;
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['errors'] != null) {
+          final errors = data['errors'] as Map;
+          errorMessage = errors.values.first.toString();
+        }
+      }
+
+      emit(current.copyWith(isUpdating: false));
+      emit(ProfileError(errorMessage));
+      return false;
     } catch (e) {
-      emit(current.copyWith(isUpdating: false)); // رجّع isUpdating = false
-      emit(ProfileError(e.toString()));
+      print('❌ Other error: $e');
+      emit(current.copyWith(isUpdating: false));
+      emit(ProfileError('حدث خطأ غير متوقع'));
+      return false;
+    }
+  }
+
+  /// ✅ NEW: تفعيل/تعطيل الفلترة حسب الموقع
+  Future<bool> toggleFilterByLocation(bool value) async {
+    final current = state;
+    if (current is! ProfileLoaded) return false;
+
+    try {
+      await profileData.updateFilterByLocation(value);
+
+      // ✅ حدّث الـ state
+      emit(
+        ProfileLoaded(
+          profile: current.profile.copyWith(filterByLocation: value),
+        ),
+      );
+      return true;
+    } on DioException catch (e) {
+      print('❌ Toggle filter error: ${e.response?.data}');
+      String errorMessage = 'فشل تحديث الإعداد';
+      if (e.response?.data is Map) {
+        final data = e.response!.data as Map;
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        }
+      }
+      emit(ProfileError(errorMessage));
+      return false;
+    } catch (e) {
+      emit(ProfileError('حدث خطأ غير متوقع'));
       return false;
     }
   }

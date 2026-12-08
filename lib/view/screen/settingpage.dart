@@ -3,6 +3,7 @@ import 'package:baider_app/bloc/settings/theme_cubit.dart';
 import 'package:baider_app/core/constant/app_colors.dart';
 import 'package:baider_app/core/localization/translation.dart';
 import 'package:baider_app/view/widget/setting/buildlanguagesection.dart';
+import 'package:baider_app/view/widget/setting/buildlocationfiltertoggle.dart';
 import 'package:baider_app/view/widget/setting/buildnotificationsection.dart';
 import 'package:baider_app/view/widget/setting/buildsoundsection.dart';
 import 'package:baider_app/view/widget/setting/buildthemesection.dart';
@@ -72,6 +73,9 @@ class _SettingpageState extends State<Settingpage> {
 
                         // === 3) Notification ===
                         NotificationSection(),
+                        const Divider(height: 1),
+                        // ✅ ضيف ويدجت فلتر الموقع
+                        BuildLocationFilterToggle(),
 
                         const Divider(height: 1),
 

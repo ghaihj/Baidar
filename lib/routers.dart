@@ -195,7 +195,11 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: AppRoute.settingpage,
-      builder: (context, state) => const Settingpage(),
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<ProfileCubit>()..loadProfile(), 
+        child: const Settingpage(),
+      ),
     ),
   ],
 );

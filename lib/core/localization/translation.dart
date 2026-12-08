@@ -101,6 +101,14 @@ class AppTranslations {
       'no_notes': 'لا توجد ملاحظات بعد',
       'password_changed_success': 'تم تغيير كلمة المرور بنجاح',
       'password_changed_error': 'فشل تغيير كلمة المرور',
+      'select_region': 'اختر المنطقة',
+      'all_regions': 'كل المناطق',
+      'select_season': 'اختر الموسم',
+      'all_seasons': 'كل المواسم',
+      'search_plants': 'ابحث عن نبتة...',
+      'enable_location_filter': 'تفعيل الفلترة حسب الموقع',
+      'location_filter_desc':
+          'عند التفعيل، ستظهر النباتات المناسبة لمنطقتك فقط',
     },
     'en': {
       'choose_language': 'Choose Your Preferred language',
@@ -192,6 +200,14 @@ class AppTranslations {
       'no_notes': 'No notes added yet',
       'password_changed_success': 'Password changed successfully',
       'password_changed_error': 'Failed to change password',
+      'select_region': 'Select Region for Plant Details',
+      'all_regions': 'All Regions',
+      'select_season': 'Select Season',
+      'all_seasons': 'All Seasons',
+      'search_plants': 'Search for a plant...',
+      'enable_location_filter': 'Enable location based filter',
+      'location_filter_desc':
+          'When enabled, plants will be filtered to match your region only',
     },
   };
   // دالة مساعدة للترجمة

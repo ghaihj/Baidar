@@ -1,7 +1,7 @@
 class Applink {
   // ================== static  ===============
-  static const String server = "http://192.168.1.8:8000/api";  
-  static const String imageserver = "http://192.168.1.8:8000/";
+  static const String server = "http://192.168.117.32:8000/api";  
+  static const String imageserver = "http://192.168.117.32:8000/";
   // ================== Auth  =================
   static const String login = "$server/login";
   static const String signup = "$server/register";
@@ -14,6 +14,7 @@ class Applink {
   static const String imagestatic = "$imageserver/storage/categories";
   static const String imagestaticplants = "$imageserver/storage";
   static const String searchCategories = "$server/categories?search=Vegetables";
+  static const String plants = "$server/plants";  
   // ===== Favorites =========
   static const String favorites = "$server/my-plants";
   static const String favoritesAdd = "$server/my-plants/add";

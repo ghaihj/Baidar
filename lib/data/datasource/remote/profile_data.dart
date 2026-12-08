@@ -10,14 +10,33 @@ class ProfileData {
     return _responseMap(response.data, unwrapData: true);
   }
 
+  // ✅ تحديث بيانات البروفايل (مطابق للباك)
   Future<Map<String, dynamic>> updateProfile({
     required String name,
     required String email,
     required String location,
+    bool filterByLocation = false, // ← ✅ أضفنا هاد (الباك بدو إياه)
   }) async {
-    final response = await dio.put(
-      Applink.profileBase,
-      data: {'name': name, 'email': email, 'location': location},
+    final response = await dio.post(
+      '${Applink.profileBase}/settings', // ← ✅ أضفنا /settings
+      data: {
+        'name': name,
+        'email': email,
+        'location': location,
+        'filter_by_location': filterByLocation, // ← ✅
+      },
+    );
+    return _responseMap(response.data);
+  }
+
+  /// ✅ NEW: تحديث بس filter_by_location (للـ toggle)
+  Future<Map<String, dynamic>> updateFilterByLocation(bool value) async {
+    final response = await dio.post(
+      '${Applink.profileBase}/settings',
+      data: {
+        'filter_by_location': value,
+        // ما نبعش location لأنه nullable بالباك
+      },
     );
     return _responseMap(response.data);
   }
@@ -28,11 +47,8 @@ class ProfileData {
     required String newPassword,
   }) async {
     final response = await dio.patch(
-      '${Applink.profileBase}/$userId/change-password', 
-      data: {
-        'old_password': oldPassword, 
-        'password': newPassword, 
-      },
+      '${Applink.profileBase}/$userId/change-password',
+      data: {'old_password': oldPassword, 'password': newPassword},
     );
     return _responseMap(response.data);
   }

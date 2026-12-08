@@ -3,6 +3,7 @@ class ProfileModel {
   final String name;
   final String email;
   final String location;
+  final bool filterByLocation;
   final String? image;
 
   const ProfileModel({
@@ -10,6 +11,7 @@ class ProfileModel {
     required this.name,
     required this.email,
     required this.location,
+    required this.filterByLocation,
     this.image,
   });
 
@@ -19,6 +21,7 @@ class ProfileModel {
       name: json['name']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       location: json['location']?.toString() ?? '',
+      filterByLocation: json['filter_by_location'] ?? false,
       image: json['image']?.toString(),
     );
   }
@@ -30,4 +33,22 @@ class ProfileModel {
   //     'location': location,
   //   };
   // }
+  ProfileModel copyWith({
+    int? id,
+    String? name,
+    String? email,
+    String? location,
+    bool? filterByLocation,
+    String? image,
+  }) {
+    return ProfileModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      location: location ?? this.location,
+      filterByLocation: filterByLocation ?? this.filterByLocation,
+      image: image ?? this.image,
+    );
+  }
+
 }

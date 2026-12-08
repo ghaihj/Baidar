@@ -11,24 +11,26 @@ class PlantsData {
     String? season,
     String? search,
   }) async {
-    var queryParams = <String, dynamic>{};
+    var queryParams = <String, dynamic>{
+      'category_id': categoryId,  // ← ✅ كبعتناه كـ query param
+    };
 
-    // ✅ ضيف الفلاتر كـ query parameters
-    if (region != null && region.isNotEmpty && region != 'all') {
+    if (region != null && region.isNotEmpty) {
       queryParams['region'] = region;
     }
-    if (season != null && season.isNotEmpty && season != 'all') {
+    if (season != null && season.isNotEmpty) {
       queryParams['season'] = season;
     }
     if (search != null && search.isNotEmpty) {
-      queryParams['search'] = search; // ← الباك بفلتر على هاد
+      queryParams['search'] = search;
     }
 
+    // ✅ استعمل /api/plants مش /api/categories/{id}/plants
     var response = await dio.get(
-      '${Applink.homepage}/$categoryId/plants', // ← path parameter
+      Applink.plants,  // ← ✅ /api/plants
       queryParameters: queryParams,
     );
 
-    return response.data['data']['plants'];
+    return response.data['data'];
   }
 }

@@ -1,6 +1,7 @@
 import 'package:baider_app/bloc/auth/checkauth/authcubit.dart';
 import 'package:baider_app/bloc/settings/locale_cubit.dart';
 import 'package:baider_app/bloc/settings/theme_cubit.dart';
+import 'package:baider_app/core/constant/app_theme.dart';
 import 'package:baider_app/di/injection.dart';
 import 'package:baider_app/routers.dart';
 import 'package:flutter/material.dart';
@@ -32,8 +33,8 @@ class MyApp extends StatelessWidget {
               return MaterialApp.router(
                 title: 'Bidar',
                 debugShowCheckedModeBanner: false,
-                theme: ThemeData(colorScheme: const ColorScheme.light()),
-                darkTheme: ThemeData(colorScheme: const ColorScheme.dark()),
+                theme: AppTheme.light, 
+                darkTheme: AppTheme.dark,
                 themeMode: themeMode,
                 locale: locale,
                 supportedLocales: const [Locale('ar'), Locale('en')],

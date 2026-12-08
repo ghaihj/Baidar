@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 class PlantsModel {
   final int id;
-   final int? userPlantId;  
+  final int? userPlantId;
   final String name;
   final String nameAr;
   final String image;
@@ -87,48 +87,58 @@ class PlantsModel {
   });
 
   factory PlantsModel.fromJson(Map<String, dynamic> json) {
+    // ✅ قراءة الكائنات المتداخلة بأمان
+    final region = json['region'] as Map<String, dynamic>? ?? {};
+    final soil = json['soil'] as Map<String, dynamic>? ?? {};
+    final water = json['water'] as Map<String, dynamic>? ?? {};
+    final temp = json['temperature'] as Map<String, dynamic>? ?? {};
+    final humidity = json['humidity'] as Map<String, dynamic>? ?? {};
+    final sunHours = json['sun_hours'] as Map<String, dynamic>? ?? {};
+    final calendar = json['calendar'] as Map<String, dynamic>? ?? {};
+    final category = json['category'] as Map<String, dynamic>? ?? {};
+
     return PlantsModel(
       id: json['id'] ?? 0,
-      userPlantId: json['id'] ?? json['id'],
+      userPlantId: json['id'],
       name: json['name_en']?.toString() ?? '',
       nameAr: json['name_ar']?.toString() ?? '',
-      image: json['image']?.toString() ?? '',
+      image: json['image_url']?.toString() ?? '', // ← ✅ image_url
       description: json['description_en']?.toString() ?? '',
       descriptionAr: json['description_ar']?.toString() ?? '',
-      categoryId: json['category_id'] ?? 0,
-      region: json['region']?.toString() ?? '', //
+      categoryId: category['id'] ?? 0, // ← ✅ category.id
+      region: region['name_en']?.toString() ?? '', // ← ✅ region.name_en
+      regionAr: region['name_ar']?.toString() ?? '', // ← ✅ region.name_ar
+      regionEn: region['name_en']?.toString() ?? '', // ← ✅
       season: json['season']?.toString() ?? '',
-      regionAr: json['region_name_ar']?.toString() ?? '',
-      regionEn: json['region_name_ar'] ?? 0,
-      soilType: (json['soil_type_en'] ?? json['soil_type'])?.toString() ?? '',
-      soilTypeAr: json['soil_type_ar']?.toString() ?? '',
-      phmin: json['soil_ph_min']?.toString() ?? '',
-      phmax: json['soil_ph_max']?.toString() ?? '',
-      tempminc: json['temp_min_c']?.toString() ?? '',
-      tempmaxc: json['temp_max_c']?.toString() ?? '',
-      humiditymin: json['humidity_min'] ?? 0,
-      humiditymax: json['humidity_max'] ?? 0,
+      soilType: soil['type_en']?.toString() ?? '', // ← ✅ soil.type_en
+      soilTypeAr: soil['type_ar']?.toString() ?? '', // ← ✅ soil.type_ar
+      phmin: soil['ph_min']?.toString() ?? '', // ← ✅ soil.ph_min
+      phmax: soil['ph_max']?.toString() ?? '', // ← ✅ soil.ph_max
+      tempminc: temp['min_c']?.toString() ?? '', // ← ✅ temperature.min_c
+      tempmaxc: temp['max_c']?.toString() ?? '', // ← ✅ temperature.max_c
+      humiditymin: humidity['min'] ?? 0, // ← ✅ humidity.min
+      humiditymax: humidity['max'] ?? 0, // ← ✅ humidity.max
+      water: water['amount_mm']?.toString() ?? '', // ← ✅ water.amount_mm
+      waterAr: water['amount_mm']?.toString() ?? '',
+      wateringfrequency:
+          water['frequency']?.toString() ?? '', // ← ✅ water.frequency
+      irrigation: water['amount_mm']?.toString() ?? '',
+      frequency: water['frequency']?.toString() ?? '',
+      frequencyAr: water['frequency']?.toString() ?? '',
+      sunlight: sunHours['min']?.toString() ?? '',
+      sunlightAr: sunHours['max']?.toString() ?? '',
+      minSunlight: sunHours['min'] ?? 0, // ← ✅ sun_hours.min
+      maxSunlight: sunHours['max'] ?? 0, // ← ✅ sun_hours.max
+      plantingStartMonth: calendar['planting_start_month'] ?? 0, // ← ✅ calendar
+      plantingEndMonth: calendar['planting_end_month'] ?? 0,
+      harvestStartMonth: calendar['harvest_start_month'] ?? 0,
+      harvestEndMonth: calendar['harvest_end_month'] ?? 0,
+      plantSpacing: calendar['spacing_cm'] ?? 0, // ← ✅ calendar.spacing_cm
+      fertilization: json['fertilization_notes']?.toString() ?? '',
+      fertilizationAr: json['fertilization_notes']?.toString() ?? '',
+      commondiseases: json['common_diseases']?.toString() ?? '',
       notes: json['notes']?.toString(),
       plantedAt: json['planted_at']?.toString(),
-      water: (json['water_en'] ?? json['water_amount_mm'])?.toString() ?? '',
-      waterAr: json['water_ar']?.toString() ?? '',
-      wateringfrequency: json['watering_frequency']?.toString() ?? '',
-      sunlight: (json['sunlight_en'] ?? json['sunlight'])?.toString() ?? '',
-      sunlightAr: json['sunlight_ar']?.toString() ?? '',
-      irrigation: json['irrigation']?.toString() ?? '',
-      frequency: (json['frequency_en'] ?? json['frequency'])?.toString() ?? '',
-      frequencyAr: json['frequency_ar']?.toString() ?? '',
-      minSunlight: json['sun_hours_min'] ?? 0,
-      maxSunlight: json['sun_hours_max'] ?? 0,
-      plantingStartMonth: json['planting_start_month'] ?? 0,
-      plantingEndMonth: json['planting_end_month'] ?? 0,
-      harvestStartMonth: json['harvest_start_month'] ?? 0,
-      harvestEndMonth: json['harvest_end_month'] ?? 0,
-      plantSpacing: json['spacing_cm'] ?? 0,
-      fertilization:
-          (json['fertilization_en'] ?? json['fertilization'])?.toString() ?? '',
-      fertilizationAr: json['fertilization_ar']?.toString() ?? '',
-      commondiseases: json['common_diseases']?.toString() ?? '',
     );
   }
 
