@@ -1,6 +1,5 @@
 // lib/view/screen/main_layout.dart
 import 'package:baider_app/bloc/settings/locale_cubit.dart';
-import 'package:baider_app/core/constant/app_colors.dart';
 import 'package:baider_app/core/constant/app_route.dart';
 import 'package:baider_app/core/localization/translation.dart';
 import 'package:flutter/material.dart';
@@ -9,8 +8,9 @@ import 'package:go_router/go_router.dart';
 
 class MainLayout extends StatelessWidget {
   final Widget child;
-   final Widget? drawer;
-  const MainLayout({Key? key, required this.child, this.drawer}) : super(key: key);
+  final Widget? drawer;
+  const MainLayout({Key? key, required this.child, this.drawer})
+    : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -25,14 +25,16 @@ class MainLayout extends StatelessWidget {
       builder: (context, locale) {
         return Scaffold(
           resizeToAvoidBottomInset: true,
-          backgroundColor: Colors.grey[50],
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: child,
           drawer: drawer,
           bottomNavigationBar: BottomNavigationBar(
             currentIndex: currentIndex,
-            showSelectedLabels: true,
-            showUnselectedLabels: true,
             type: BottomNavigationBarType.fixed,
+            showSelectedLabels: true, // ← ✅ أضف هاد
+            showUnselectedLabels: true, 
+            selectedFontSize: 12, // ← ✅ حجم خط العنوان النشط
+            unselectedFontSize: 12,
             onTap: (index) {
               switch (index) {
                 case 0:
@@ -46,8 +48,6 @@ class MainLayout extends StatelessWidget {
                   break;
               }
             },
-            selectedItemColor: AppColors.primarycolor,
-            unselectedItemColor: AppColors.gray1,
             items: [
               BottomNavigationBarItem(
                 icon: Icon(Icons.home_outlined),

@@ -2,6 +2,22 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven { url = uri("https://storage.googleapis.com/download.flutter.io") }
+    }
+}
+
+subprojects {
+    buildscript {
+        configurations.configureEach {
+            resolutionStrategy {
+                force("com.android.tools.build:gradle:8.9.1")
+            }
+        }
+    }
+    configurations.configureEach {
+        resolutionStrategy {
+            force("com.android.tools.build:gradle:8.9.1")
+        }
     }
 }
 

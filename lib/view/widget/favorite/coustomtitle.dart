@@ -18,7 +18,9 @@ class Coustomtitle extends StatelessWidget {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: AppColors.primarycolor,
+              color:
+                  Theme.of(context).textTheme.titleLarge?.color ??
+                  AppColors.primarycolor,
             ),
           ),
         );

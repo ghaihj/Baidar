@@ -1,5 +1,6 @@
 import 'package:baider_app/bloc/home/homecubit.dart';
 import 'package:baider_app/bloc/home/homestate.dart';
+import 'package:baider_app/bloc/reminder/reminder_cubit.dart';
 import 'package:baider_app/bloc/settings/locale_cubit.dart';
 import 'package:baider_app/core/constant/app_colors.dart';
 import 'package:baider_app/core/constant/app_route.dart';
@@ -28,6 +29,7 @@ class _HomepageState extends State<Homepage> {
     super.initState();
     // تحميل الفئات أول ما تفتح الصفحة
     context.read<HomeCubit>().loadCategories();
+    context.read<ReminderCubit>().loadReminders();
   }
 
   @override

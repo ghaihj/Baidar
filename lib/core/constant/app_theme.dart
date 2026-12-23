@@ -2,20 +2,19 @@ import 'package:baider_app/core/constant/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  //  الوضع الفاتح
+  // ===================== الوضع الفاتح =====================
   static ThemeData get light {
     return ThemeData(
       brightness: Brightness.light,
       primaryColor: AppColors.primarycolor,
-      scaffoldBackgroundColor: const Color(
-        0xFFF7F9F5,
-      ), // رمادي مائل لأخضر فاتح جداً
-      cardColor: Colors.white, // بطاقات بيضا
+      scaffoldBackgroundColor: const Color(0xFFF7F9F5),
+      cardColor: Colors.white,
       dividerColor: Colors.grey[200]!,
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color(0xFFF7F9F5),
         elevation: 0,
-        titleTextStyle: TextStyle(
+        centerTitle: true,
+        titleTextStyle: const TextStyle(
           color: AppColors.primarycolor,
           fontSize: 24,
           fontWeight: FontWeight.bold,
@@ -37,8 +36,9 @@ class AppTheme {
         selectedItemColor: AppColors.primarycolor,
         unselectedItemColor: Colors.grey[400],
         type: BottomNavigationBarType.fixed,
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        elevation: 8,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -80,71 +80,72 @@ class AppTheme {
           return Colors.grey[300];
         }),
       ),
-      dropdownMenuTheme: DropdownMenuThemeData(
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Colors.grey[300]!),
-          ),
-        ),
-      ),
       useMaterial3: true,
     );
   }
-
-  // الوضع الداكن  
+ 
+  // ===================== الوضع الداكن =====================
   static ThemeData get dark {
+    const Color scaffoldDark = Color(0xFF0D1512); // خلفية الشاشة
+    const Color cardDark = Color(0xFF16211B); // خلفية البطاقات
+    const Color inputDark = Color(0xFF152615); // خلفية الـ Inputs
+    const Color borderDark = Color(0xFF2E4636); // الحدود
+    const Color textPrimary = Color(0xFFE8F5E9); // النصوص الرئيسية
+    const Color textSecondary = Color(0xFF9ECCA4); // النصوص الثانوية
+    const Color iconInactive = Color(0xFF7A8A80); // الأيقونات غير النشطة
+
     return ThemeData(
       brightness: Brightness.dark,
       primaryColor: AppColors.primarycolor,
-      scaffoldBackgroundColor: const Color(0xFF0D1F0D), // أسود مخضر داكن
-      cardColor: const Color(0xFF152615), // داكن للبطاقات
-      dividerColor: const Color(0xFF2A3F2A),
-      appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
+      scaffoldBackgroundColor: scaffoldDark,
+      cardColor: cardDark,
+      dividerColor: borderDark,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: scaffoldDark, // ← ✅ نفس خلفية الشاشة (مو transparent)
         elevation: 0,
+        centerTitle: true,
         titleTextStyle: TextStyle(
-          color: AppColors.primarycolor,
+          color: Color(0xFF74C67A), //<---------------- عدل 
           fontSize: 24,
           fontWeight: FontWeight.bold,
         ),
         iconTheme: IconThemeData(color: AppColors.primarycolor),
       ),
       textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: Colors.white),
-        bodyMedium: TextStyle(color: Colors.white70),
-        bodySmall: TextStyle(color: Colors.white54),
+        bodyLarge: TextStyle(color: textPrimary),
+        bodyMedium: TextStyle(color: textSecondary),
+        bodySmall: TextStyle(color: iconInactive),
         titleLarge: TextStyle(
-          color: AppColors.primarycolor,
+          color: Color(0xFF74C67A), // <--------- هون بدنا نعدل 
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
       ),
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: const Color(0xFF152615),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: scaffoldDark,
         selectedItemColor: AppColors.primarycolor,
-        unselectedItemColor: Colors.white38,
+        unselectedItemColor: iconInactive,
         type: BottomNavigationBarType.fixed,
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
+        showSelectedLabels: true, 
+        showUnselectedLabels: true,
+        elevation: 8,
       ),
-      inputDecorationTheme: InputDecorationTheme(
+      inputDecorationTheme: InputDecorationTheme( 
         filled: true,
-        fillColor: const Color(0xFF152615),
+        fillColor: inputDark,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF2A3F2A)),
+          borderSide: const BorderSide(color: borderDark),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF2A3F2A)),
+          borderSide: const BorderSide(color: borderDark),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: AppColors.primarycolor, width: 1.5),
         ),
+        hintStyle: const TextStyle(color: iconInactive),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -173,10 +174,10 @@ class AppTheme {
       dropdownMenuTheme: DropdownMenuThemeData(
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: const Color(0xFF152615),
+          fillColor: inputDark,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF2A3F2A)),
+            borderSide: const BorderSide(color: borderDark),
           ),
         ),
       ),
@@ -184,7 +185,7 @@ class AppTheme {
     );
   }
 
-  /// ✅ ألوان مساعدة ( تستعمل بدل Colors.white / Colors.grey )
+  // ===================== ألوان مساعدة =====================
   static Color cardColor(BuildContext context) {
     return Theme.of(context).cardColor;
   }

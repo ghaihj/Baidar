@@ -9,9 +9,11 @@ import 'package:baider_app/bloc/favorites/favorites_cubit.dart';
 import 'package:baider_app/bloc/home/homecubit.dart';
 import 'package:baider_app/bloc/plants/plantscubit.dart';
 import 'package:baider_app/bloc/profile/profile_cubit.dart';
+import 'package:baider_app/bloc/reminder/reminder_cubit.dart';
 import 'package:baider_app/bloc/settings/locale_cubit.dart';
 import 'package:baider_app/bloc/settings/theme_cubit.dart';
 import 'package:baider_app/core/middleware/auth_interceptor.dart';
+import 'package:baider_app/core/services/notification_service.dart';
 import 'package:baider_app/core/services/settings_service.dart';
 import 'package:baider_app/core/services/token_storage.dart';
 import 'package:baider_app/data/datasource/remote/auth/forgetpassword_data.dart';
@@ -24,6 +26,7 @@ import 'package:baider_app/data/datasource/remote/favourite_data.dart';
 import 'package:baider_app/data/datasource/remote/home_data.dart';
 import 'package:baider_app/data/datasource/remote/plants_data.dart';
 import 'package:baider_app/data/datasource/remote/profile_data.dart';
+import 'package:baider_app/data/datasource/remote/reminder/reminder_data.dart';
 import 'package:baider_app/linkapi.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -74,6 +77,10 @@ Future<void> setupDI() async {
   getIt.registerLazySingleton<FavoriteData>(() => FavoriteData(getIt()));
   getIt.registerLazySingleton<ProfileData>(() => ProfileData(getIt()));
   getIt.registerLazySingleton<SettingsService>(() => SettingsService());
+  getIt.registerLazySingleton<ReminderData>(() => ReminderData(getIt()));
+  getIt.registerLazySingleton<NotificationService>(
+  () => NotificationService(),
+);
 
   // 3) Cubit: نسخة جديدة كل مرة ===============================================
   getIt.registerFactory<LoginCubit>(
@@ -94,4 +101,7 @@ Future<void> setupDI() async {
     () => FavoritesCubit(getIt<FavoriteData>()),
   );
   getIt.registerFactory<ProfileCubit>(() => ProfileCubit(getIt<ProfileData>()));
+  getIt.registerFactory<ReminderCubit>(
+    () => ReminderCubit(getIt<ReminderData>(),getIt<NotificationService>(), ), 
+  );
 }

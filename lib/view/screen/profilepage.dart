@@ -19,13 +19,11 @@ class Profilepage extends StatefulWidget {
 }
 
 class _ProfilepageState extends State<Profilepage> {
-  // Controllers للحقول
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _currentPasswordController =
       TextEditingController();
   final TextEditingController _newPasswordController = TextEditingController();
 
-  // متغيرات إظهار/إخفاء الباسورد
   bool _showCurrentPassword = false;
   bool _showNewPassword = false;
   bool _isControllersInitialized = false;
@@ -53,16 +51,21 @@ class _ProfilepageState extends State<Profilepage> {
     return BlocBuilder<LocaleCubit, Locale>(
       builder: (context, locale) {
         return Scaffold(
-          backgroundColor: Colors.grey[50],
+          // ✅ بدّل Colors.grey[50]
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: AppBar(
-            backgroundColor: Colors.transparent,
+            // ✅ بدّل Colors.transparent
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             elevation: 0,
             title: Text(
               AppTranslations.tr(locale, 'profile'),
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppColors.primarycolor,
+                // ✅ بدّل AppColors.primarycolor
+                color:
+                    Theme.of(context).textTheme.titleLarge?.color ??
+                    AppColors.primarycolor,
               ),
             ),
             centerTitle: true,
@@ -101,10 +104,8 @@ class _ProfilepageState extends State<Profilepage> {
                   );
                 }
                 if (state is ProfileLoaded) {
-                  // ✅ ملء الـ controllers مرة وحدة بس
                   if (!_isControllersInitialized) {
                     _nameController.text = state.profile.name;
-                    // ✅ خزّن الموقع بالمتغير بدل الـ controller
                     _selectedLocation = state.profile.location;
                     _isControllersInitialized = true;
                   }
@@ -120,15 +121,10 @@ class _ProfilepageState extends State<Profilepage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // === بطاقة الملف الشخصي ===
                           buildProfileCard(locale, state),
                           const SizedBox(height: 20),
-
-                          // === بطاقة المعلومات الشخصية ===
                           buildPersonalInfoCard(locale, state),
                           const SizedBox(height: 20),
-
-                          // ✅ ضف الـ dropdown هنا (لو ما هو جوا buildPersonalInfoCard)
                           BuildLocationDropdown(
                             locale: locale,
                             initialValue: _selectedLocation,
@@ -139,8 +135,6 @@ class _ProfilepageState extends State<Profilepage> {
                             },
                           ),
                           const SizedBox(height: 20),
-
-                          // === عنوان "Edit your password" ===
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: Text(
@@ -148,34 +142,31 @@ class _ProfilepageState extends State<Profilepage> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.gray1,
+                                // ✅ بدّل AppColors.gray1
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.color,
                               ),
                             ),
                           ),
-
-                          // === بطاقة تغيير كلمة المرور ===
                           _buildPasswordCard(locale),
                           const SizedBox(height: 24),
-
-                          // === زر Save changes ===
-                          // بـ _buildContent أو وين ما كنت بتحط زر الحفظ:
                           BuildSaveButton(
                             locale: locale,
                             isUpdating: state.isUpdating,
                             onPressed: () async {
                               final userId = state.profile.id;
 
-                              // ✅ 1) حدّث الموقع (لو اتغير)
                               if (_selectedLocation != state.profile.location) {
-                                await context.read<ProfileCubit>().updateProfile(
-                                  name: _nameController.text,
-                                  email: state.profile.email,
-                                  location:
-                                      _selectedLocation, // ← ✅ الموقع الجديد
-                                );
+                                await context
+                                    .read<ProfileCubit>()
+                                    .updateProfile(
+                                      name: _nameController.text,
+                                      email: state.profile.email,
+                                      location: _selectedLocation,
+                                    );
                               }
 
-                              // ✅ 2) غيّر الباسورد (لو ملّاه)
                               if (_currentPasswordController.text.isNotEmpty &&
                                   _newPasswordController.text.isNotEmpty) {
                                 bool success = await context
@@ -223,7 +214,6 @@ class _ProfilepageState extends State<Profilepage> {
                                 );
                               }
 
-                              // ✅ 3) لو الموقع اتغير، عرض SnackBar
                               if (_selectedLocation != state.profile.location &&
                                   mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -242,10 +232,7 @@ class _ProfilepageState extends State<Profilepage> {
                             },
                           ),
                           const SizedBox(height: 20),
-
-                          // === زر Log Out ===
                           Buildlogoutbuttom(locale: locale),
-
                           const SizedBox(height: 20),
                         ],
                       ),
@@ -261,13 +248,13 @@ class _ProfilepageState extends State<Profilepage> {
     );
   }
 
-  // ============================== يجب نقلها الى صفحة أخرى ====================================
   /// بطاقة تغيير كلمة المرور
   Widget _buildPasswordCard(Locale locale) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        // ✅ بدّل Colors.white
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -279,7 +266,6 @@ class _ProfilepageState extends State<Profilepage> {
       ),
       child: Column(
         children: [
-          // Current password
           _buildPasswordField(
             label: AppTranslations.tr(locale, 'current_password'),
             controller: _currentPasswordController,
@@ -290,8 +276,8 @@ class _ProfilepageState extends State<Profilepage> {
               });
             },
           ),
-          const Divider(),
-          // New password
+          // ✅ بدّل Divider بدون لون (ياخد من الثيم)
+          Divider(color: Theme.of(context).dividerColor),
           _buildPasswordField(
             label: AppTranslations.tr(locale, 'new_password'),
             controller: _newPasswordController,
@@ -308,7 +294,7 @@ class _ProfilepageState extends State<Profilepage> {
     );
   }
 
-  /// حقل كلمة المرور (مع زر إظهار/إخفاء)
+  /// حقل كلمة المرور
   Widget _buildPasswordField({
     required String label,
     required TextEditingController controller,
@@ -320,7 +306,14 @@ class _ProfilepageState extends State<Profilepage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontSize: 12, color: AppColors.gray1)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              // ✅ بدّل AppColors.gray1
+              color: Theme.of(context).textTheme.bodySmall?.color,
+            ),
+          ),
           TextField(
             controller: controller,
             obscureText: !isVisible,
@@ -337,7 +330,12 @@ class _ProfilepageState extends State<Profilepage> {
                 onPressed: onToggleVisibility,
               ),
             ),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            // ✅ بدّل Colors.black87
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ),
           ),
         ],
       ),

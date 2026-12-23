@@ -1,9 +1,12 @@
 import 'package:baider_app/bloc/plants%20detalis/plant_details_cubit.dart';
 import 'package:baider_app/bloc/plants%20detalis/plantsdetilsstate.dart';
+import 'package:baider_app/bloc/reminder/reminder_cubit.dart';
 import 'package:baider_app/bloc/settings/locale_cubit.dart';
 import 'package:baider_app/core/constant/app_colors.dart';
 import 'package:baider_app/core/localization/translation.dart';
 import 'package:baider_app/view/widget/favorite/buildfavoriteinfo.dart';
+import 'package:baider_app/view/widget/reminder/add_reminder_button.dart';
+import 'package:baider_app/view/widget/reminder/add_reminder_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -247,6 +250,21 @@ class PlantDetailsSheet extends StatelessWidget {
             ),
           ),
 
+          // زر إضافة تذكير - أعلى البداية (شمال بالـ RTL)
+          // بس إذا النبتة بمفضلتك، لأن الباك بدو user_plant_id
+          if (state.isFavorite && state.plant.userPlantId != null)
+            Positioned(
+              top: 16,
+              left: 16,
+              child: AddReminderButton(
+                onPressed: () => _showAddReminder(
+                  context,
+                  state.plant.userPlantId!,
+                  state.plant.getLocalizedName(locale), // اسم النبتة حسب اللغة
+                ),
+              ),
+            ),
+
           // زر القلب (favorite) - أعلى-يمين
           Positioned(
             top: 16,
@@ -376,4 +394,16 @@ class PlantDetailsSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showAddReminder(BuildContext context, int userPlantId, String plantName) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => BlocProvider.value(
+      value: context.read<ReminderCubit>(),
+      child: AddReminderSheet(userPlantId: userPlantId, plantName: plantName),
+    ),
+  );
 }
